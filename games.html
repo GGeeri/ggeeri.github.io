@@ -1,18 +1,25 @@
 <!DOCTYPE html>
-<html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="hu"><head><meta charset="UTF-8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Slop Island – a Hal-lucináció</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
-body{background:#06141f;color:#f4f6fb;font:14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#w{position:relative;width:min(100vw - 12px,(100vh - 12px)*800/520)}
-#c{width:100%;display:block;border-radius:14px;box-shadow:0 0 40px #000a;background:#0b3d6b}
+body{background:#06141f;color:#f4f6fb;font:14px system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#w{position:fixed;inset:0}
+#c{width:100%;height:100%;display:block;background:#0b3d6b}
 #hud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:600;pointer-events:none}
 #hud span,#hud button{background:#0009;padding:5px 10px;border-radius:9px;backdrop-filter:blur(4px)}
 #hud button{pointer-events:auto;border:1px solid #fff4;color:#fff;cursor:pointer}#hud button:first-of-type{margin-left:auto}
 #last{position:absolute;top:50px;left:50%;transform:translateX(-50%);display:none;background:#7f1d1dcc;color:#fecaca;border:2px solid #ef4444;padding:4px 18px;border-radius:10px;font-weight:800;letter-spacing:.1em;pointer-events:none;animation:pl 1s infinite alternate}@keyframes pl{to{box-shadow:0 0 18px #ef4444;transform:translateX(-50%) scale(1.06)}}
 #tip{position:absolute;top:92px;left:50%;transform:translateX(-50%);background:#000b;padding:7px 14px;border-radius:10px;font-weight:700;display:none;white-space:nowrap}
 #toast{position:absolute;top:132px;left:50%;transform:translateX(-50%);background:#000c;padding:8px 16px;border-radius:10px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;text-align:center}
-#mm{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:14px;background:radial-gradient(#0000 40%,#0006)}
+#tc{display:none;position:absolute;inset:0;pointer-events:none}
+#joy{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:#ffffff1a;border:2px solid #fff4;pointer-events:auto;touch-action:none}
+#kn{position:absolute;left:35px;top:35px;width:60px;height:60px;border-radius:50%;background:#ffffff77}
+#act{position:absolute;right:max(26px,env(safe-area-inset-right));bottom:max(34px,env(safe-area-inset-bottom));width:106px;height:106px;border-radius:50%;font-size:15px;line-height:1.15;pointer-events:auto;touch-action:none;background:#2f9d57dd;border:3px solid #fff7;box-shadow:0 0 18px #000a}
+#can{position:absolute;right:150px;bottom:52px;display:none;width:60px;height:60px;border-radius:50%;pointer-events:auto;touch-action:none;background:#c0392bdd;border:2px solid #fff6;font-size:20px}
+body.mob #tip{display:none!important}
+@media(max-width:700px){#hud{font-size:11px;gap:4px;top:5px;left:5px;right:5px}#hud span,#hud button{padding:3px 7px}#last{top:auto;bottom:175px}#toast{top:auto;bottom:160px}#mm .logo{font-size:clamp(28px,11vw,56px)}}
+#mm{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:radial-gradient(#0000 40%,#0006)}
 #mm .logo{font-size:clamp(30px,7vw,66px);font-weight:900;letter-spacing:.08em;line-height:1;background:linear-gradient(#fff3c4,#ffb36b 55%,#ff5e8a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 #5b1d4a) drop-shadow(0 0 18px #ff8a5c88);animation:fl 3s ease-in-out infinite}
 @keyframes fl{50%{transform:translateY(-6px)}}
 #mm .sub{color:#ffe6c7;letter-spacing:.3em;font-size:12px;margin-bottom:14px;text-shadow:0 2px 6px #000a}
@@ -21,7 +28,7 @@ body{background:#06141f;color:#f4f6fb;font:14px system-ui,sans-serif;display:fle
 #mm .mb.pri{background:linear-gradient(135deg,#ff9f43,#ff4d79);border-color:#ffd2a8;box-shadow:0 6px 22px #ff4d7966}
 #mm small{display:block;font-weight:500;font-size:11px;opacity:.85}
 #mm .foot{margin-top:14px;font-size:11px;color:#ffe6c7aa}
-#m{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000a;border-radius:14px;overflow:auto}
+#m{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000a;overflow:auto}
 #m>div{background:linear-gradient(#1b2a3d,#111b29);border:2px solid #4b6a8f;border-radius:16px;padding:20px 24px;min-width:300px;max-width:92%;max-height:96%;overflow:auto;text-align:center}
 h3{margin-bottom:10px;font-size:20px}p{margin:6px 0}
 button{font:inherit;font-weight:700;background:#2f7dd1;border:0;color:#fff;padding:7px 13px;border-radius:9px;cursor:pointer;margin:3px}
@@ -30,7 +37,7 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:5px;text-align
 input{font:inherit;width:90px;padding:5px;border-radius:7px;border:0;text-align:center}
 .big{font-size:42px;font-weight:800;margin:10px}.card{display:inline-block;background:#fff;color:#111;border-radius:7px;padding:8px 6px;margin:2px;font-weight:800;min-width:34px}
 </style></head><body>
-<div id="w"><canvas id="c" width="800" height="520"></canvas><div id="hud"></div><div id="last">UTOLSÓ NAP!</div><div id="tip"></div><div id="toast"></div><div id="mm"></div><div id="m"><div id="mi"></div></div></div>
+<div id="w"><canvas id="c"></canvas><div id="hud"></div><div id="last">UTOLSÓ NAP!</div><div id="tip"></div><div id="toast"></div><div id="tc"><div id="joy"><div id="kn"></div></div><button id="can">✖</button><button id="act">🎣</button></div><div id="mm"></div><div id="m"><div id="mi"></div></div></div>
 <script>
 const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),W=800,H=520;
 const RN=[['Gyakori','#9aa5b1'],['Szokatlan','#4ade80'],['Ritka','#38bdf8'],['Epikus','#c084fc'],['Legendás','#fbbf24']];
@@ -47,7 +54,17 @@ let S;try{S=JSON.parse(localStorage.getItem('fishIsland'))}catch(_){}S=S||init()
 const save=()=>{try{localStorage.setItem('fishIsland',JSON.stringify(S))}catch(_){}};
 const quota=()=>Math.round(180*1.45**(S.w-1)/10)*10;
 const odds=()=>{const L=S.rod,w=[62-9*L,26,9+3*L,2.5+2*L,.3+.9*L];if(S.ev=='rare'){w[0]*=.6;w[2]*=2;w[3]*=2.5;w[4]*=3}return w};
-const P={x:400,y:330,t:0,mv:0},K={},PT=[];let TITLE=1,MT=0;let F={s:0,t:0},T=0,resc=0,bet=0,tipT='';
+const P={x:400,y:330,t:0,mv:0},K={},PT=[];let TITLE=1,MT=0,JA=0,JX=0,JY=0,MOB=false,DPR=1,VW=innerWidth,VH=innerHeight,tcv=null;
+try{const v=localStorage.getItem('slopMob');MOB=v===null?matchMedia('(pointer:coarse)').matches:v=='1'}catch(_){}
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),CAM={sc:1,vx0:0,vy0:0,vx1:W,vy1:H};
+function resize(){DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR)}
+function cam(zoom){const fit=Math.min(VW/W,VH/H);let sc=fit;if(zoom)sc=Math.max(fit,Math.min(VW/520,VH/380));const vw=VW/sc,vh=VH/sc,cx=vw<W?cl(P.x,vw/2,W-vw/2):W/2,cy=vh<H?cl(P.y-20,vh/2,H-vh/2):H/2;
+ x.setTransform(DPR*sc,0,0,DPR*sc,DPR*(VW/2-cx*sc),DPR*(VH/2-cy*sc));CAM.sc=sc;CAM.vx0=cx-vw/2;CAM.vy0=cy-vh/2;CAM.vx1=cx+vw/2;CAM.vy1=cy+vh/2}
+const isFS=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fs(on){const e=document.documentElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen;
+ try{if(on){if(!rq){toast('iPhone-on: Megosztás → Főképernyőhöz adás = teljes képernyő','#fbbf24');return}if(!isFS()){const r=rq.call(e);r&&r.catch&&r.catch(()=>{})}}
+ else if(isFS()&&ex){const r=ex.call(document);r&&r.catch&&r.catch(()=>{})}}catch(_){}}
+const applyMob=()=>{document.body.classList.toggle('mob',MOB);try{localStorage.setItem('slopMob',MOB?'1':'0')}catch(_){}};let F={s:0,t:0},T=0,resc=0,bet=0,tipT='';
 const BL=[{k:'fish',x:210,y:205,w:110,h:70,wl:'#c79a62',rf:'#b8503a',l:'🐟 Halpiac'},{k:'up',x:590,y:205,w:110,h:70,wl:'#6f9fb8',rf:'#3f5f73',l:'⚙️ Fejlesztés'},{k:'cas',x:400,y:150,w:160,h:90,wl:'#4a2060',rf:'#d6a94a',l:'🎰 KASZINÓ'}];
 const PL=[[120,270],[690,280],[260,340],[540,350],[90,215],[710,210],[330,380],[470,385]];
 function toast(t,c){const e=$('toast');e.textContent=t;e.style.color=c||'#fff';e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2200)}
@@ -117,22 +134,22 @@ function plinkoRun(){const R=[...Array(8)].map(()=>Math.random()<.5),M=[12,3,1.5
  k.fillStyle='#fff';k.shadowColor='#00f5d4';k.shadowBlur=14;k.beginPath();k.arc(bx,by-8,7,0,7);k.fill();k.shadowBlur=0;f++;requestAnimationFrame(L)})()}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-a]');if(!d)return;const D=d.dataset;
  switch(D.a){case'x':hide();break;case'sleep':if(!mo())sleep();break;case'nw':S.w++;S.d=1;S.wv=0;S.e=S.me;rollEv();save();hide();toast('Új hét kezdődik! '+(S.ev?EV[S.ev]:''));break;
- case'rs':S=init();S.seen=1;resc=0;F={s:0,t:0};PT.length=0;P.x=400;P.y=330;save();hide();play();toast('Új játék kezdődik!');break;case'menu':menu();break;case'play':play();break;case'title':hide();title();break;case'help':help();break;case'reset':resetUI();break;case'cas':casino();break;case'back':S.m+=bet;bet=0;save();resc?rescueUI():casino();break;case'drop':plinkoRun();break;case'g':start(D.g);break;case'rs2':spin(D.c);break;case'hit':hit();break;case'st':st();break;
+ case'rs':S=init();S.seen=1;resc=0;F={s:0,t:0};PT.length=0;P.x=400;P.y=330;save();hide();play();toast('Új játék kezdődik!');break;case'menu':menu();break;case'mob':MOB=!MOB;applyMob();fs(MOB);TITLE?title():menu();break;case'play':if(MOB)fs(true);play();break;case'title':hide();title();break;case'help':help();break;case'reset':resetUI();break;case'cas':casino();break;case'back':S.m+=bet;bet=0;save();resc?rescueUI():casino();break;case'drop':plinkoRun();break;case'g':start(D.g);break;case'rs2':spin(D.c);break;case'hit':hit();break;case'st':st();break;
  case'sell':{let t=0;S.inv=S.inv.filter(f=>{if(D.r=='all'||f.r==D.r){t+=f.v;return 0}return 1});S.m+=t;save();fishShop();toast(`+${t}💰`,'#fbbf24');break}
  case'rod':if(S.m>=RC[S.rod]){S.m-=RC[S.rod];S.rod++;save();fishShop();toast('Új horgászbot! 🎣','#4ade80')}else toast('Nincs elég pénzed','#f87171');break;
  case'up':{const u=UP[D.k],c=u[2](u[1]());if(S.m>=c){S.m-=c;u[4]();save();upShop()}else toast('Nincs elég pénzed','#f87171');break}}});
 /* ---------- rajzolás ---------- */
 const el=(a,b,rx,ry,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()};
-function menuScene(){MT++;const t=MT,hz=300;let g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#150a35');g.addColorStop(.5,'#7b2d7a');g.addColorStop(.85,'#f0627a');g.addColorStop(1,'#ffb36b');x.fillStyle=g;x.fillRect(0,0,W,hz);
- for(let i=0;i<40;i++){x.fillStyle=`rgba(255,255,255,${.25+.5*Math.abs(Math.sin(t*.02+i))})`;x.fillRect((i*97)%W,(i*53)%170,1.6,1.6)}
+function menuScene(){MT++;const t=MT,hz=300;cam(false);const X0=CAM.vx0,X1=CAM.vx1,Y0=CAM.vy0,Y1=CAM.vy1,VWw=X1-X0;let g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#150a35');g.addColorStop(.5,'#7b2d7a');g.addColorStop(.85,'#f0627a');g.addColorStop(1,'#ffb36b');x.fillStyle=g;x.fillRect(X0,Y0,VWw,hz-Y0);
+ for(let i=0;i<40;i++){x.fillStyle=`rgba(255,255,255,${.25+.5*Math.abs(Math.sin(t*.02+i))})`;x.fillRect(X0+(i*97)%VWw,Y0+(i*53)%(170-Y0),1.6,1.6)}
  x.shadowColor='#ffd27a';x.shadowBlur=70;x.fillStyle='#ffe3a1';x.beginPath();x.arc(560,hz,66,0,7);x.fill();x.shadowBlur=0;
- for(let i=0;i<4;i++){const cx=((t*.25+i*260)%(W+240))-120,cy=70+i*38;el(cx,cy,60,11,'rgba(255,190,190,.25)');el(cx+30,cy-8,34,9,'rgba(255,190,190,.25)')}
- for(let i=0;i<3;i++){const bx=((t*.9+i*210)%(W+80))-40,by=100+i*28+Math.sin(t*.05+i)*6,f=Math.sin(t*.2+i)*5;x.strokeStyle='#2a1030';x.lineWidth=2;x.beginPath();x.moveTo(bx-8,by-f);x.quadraticCurveTo(bx-3,by-4,bx,by);x.quadraticCurveTo(bx+3,by-4,bx+8,by-f);x.stroke()}
- g=x.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#f08a7a');g.addColorStop(.12,'#7b4a8f');g.addColorStop(1,'#0b1b45');x.fillStyle=g;x.fillRect(0,hz,W,H-hz);
+ for(let i=0;i<4;i++){const cx=X0+((t*.25+i*260)%(VWw+240))-120,cy=70+i*38;el(cx,cy,60,11,'rgba(255,190,190,.25)');el(cx+30,cy-8,34,9,'rgba(255,190,190,.25)')}
+ for(let i=0;i<3;i++){const bx=X0+((t*.9+i*210)%(VWw+80))-40,by=100+i*28+Math.sin(t*.05+i)*6,f=Math.sin(t*.2+i)*5;x.strokeStyle='#2a1030';x.lineWidth=2;x.beginPath();x.moveTo(bx-8,by-f);x.quadraticCurveTo(bx-3,by-4,bx,by);x.quadraticCurveTo(bx+3,by-4,bx+8,by-f);x.stroke()}
+ g=x.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#f08a7a');g.addColorStop(.12,'#7b4a8f');g.addColorStop(1,'#0b1b45');x.fillStyle=g;x.fillRect(X0,hz,VWw,Y1-hz);
  for(let i=0;i<12;i++){const w=110-i*6+Math.sin(t*.05+i)*8;x.fillStyle=`rgba(255,226,160,${.55-i*.04})`;x.fillRect(560-w/2,hz+6+i*i*1.5,w,2.5)}
  x.fillStyle='#1b1030';x.beginPath();x.ellipse(150,hz+2,110,15,0,Math.PI,0);x.fill();x.strokeStyle='#1b1030';x.lineWidth=4;x.beginPath();x.moveTo(150,hz-6);x.quadraticCurveTo(158,hz-30,152,hz-52);x.stroke();
  for(let i=0;i<5;i++){const a=i*1.2+Math.sin(t*.03+i)*.06;x.beginPath();x.ellipse(152+Math.cos(a)*14,hz-52+Math.sin(a)*7,16,4,a,0,7);x.fill()}
- x.strokeStyle='#fff2';x.lineWidth=2;for(let i=0;i<9;i++){x.beginPath();for(let p=0;p<=W;p+=20)x.lineTo(p,hz+30+i*26+Math.sin(p*.03+t*.03+i)*4);x.stroke()}
+ x.strokeStyle='#fff2';x.lineWidth=2;for(let i=0;hz+30+i*26<Y1+30;i++){x.beginPath();for(let p=Math.floor(X0/20)*20;p<=X1+20;p+=20)x.lineTo(p,hz+30+i*26+Math.sin(p*.03+t*.03+i)*4);x.stroke()}
  const bx=110+Math.sin(t*.012)*18,by=hz+95+Math.sin(t*.05)*3;x.save();x.translate(bx,by);x.rotate(Math.sin(t*.05)*.04);
  x.strokeStyle='#e8c88a';x.lineWidth=2;x.beginPath();x.moveTo(8,-22);x.lineTo(46,-52);x.stroke();x.strokeStyle='#fff8';x.lineWidth=1;x.beginPath();x.moveTo(46,-52);x.lineTo(46,18+Math.sin(t*.08)*2);x.stroke();el(46,20+Math.sin(t*.08)*2,3,3,'#ef4444');
  x.fillStyle='#e0603a';x.fillRect(-6,-26,12,16);el(0,-32,7,7,'#ffd7b0');x.fillStyle='#f5c542';x.fillRect(-11,-37,22,3);x.fillRect(-6,-43,12,7);
@@ -163,8 +180,8 @@ function palm(a,b){el(a,b+3,16,6,'#0003');x.strokeStyle='#7a5230';x.lineWidth=6;
 function ply(){const b=Math.sin(P.t*.35)*(P.mv?2.2:.6);el(P.x,P.y+2,11,5,'#0004');x.fillStyle='#2b3a67';x.fillRect(P.x-6,P.y-9,5,9);x.fillRect(P.x+1,P.y-9,5,9);
  x.fillStyle='#e0603a';x.fillRect(P.x-8,P.y-24+b,16,17);x.fillStyle='#ffd7b0';x.beginPath();x.arc(P.x,P.y-30+b,8,0,7);x.fill();
  x.fillStyle='#f5c542';x.fillRect(P.x-12,P.y-36+b,24,4);x.fillRect(P.x-7,P.y-44+b,14,9)}
-function scene(){if(TITLE){menuScene();return}let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b3d6b');g.addColorStop(1,'#13849e');x.fillStyle=g;x.fillRect(0,0,W,H);
- x.strokeStyle='#fff2';x.lineWidth=2;for(let i=0;i<14;i++){x.beginPath();for(let p=0;p<=W;p+=20)x.lineTo(p,20+i*38+Math.sin(p*.03+T*.03+i)*4);x.stroke()}
+function scene(){if(TITLE){menuScene();return}cam(MOB);const X0=CAM.vx0,X1=CAM.vx1,Y0=CAM.vy0,Y1=CAM.vy1;let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b3d6b');g.addColorStop(1,'#13849e');x.fillStyle=g;x.fillRect(X0,Y0,X1-X0,Y1-Y0);
+ x.strokeStyle='#fff2';x.lineWidth=2;for(let i=Math.floor(Y0/38)-1;20+i*38<Y1+10;i++){x.beginPath();for(let p=Math.floor(X0/20)*20;p<=X1+20;p+=20)x.lineTo(p,20+i*38+Math.sin(p*.03+T*.03+i)*4);x.stroke()}
  el(400,266,355,208,'#7fd1d8');el(400,258,348,200,'#f4e3b0');el(400,250,318,176,'#4a9a3e');el(400,244,262,134,'#58ad48');
  x.fillStyle='#e9d8a6';x.fillRect(386,250,28,200);
  x.fillStyle='#8b5a2b';x.fillRect(372,420,56,86);x.strokeStyle='#5c3a1a';x.lineWidth=1;for(let y=424;y<506;y+=10){x.beginPath();x.moveTo(372,y);x.lineTo(428,y);x.stroke()}
@@ -173,21 +190,30 @@ function scene(){if(TITLE){menuScene();return}let g=x.createLinearGradient(0,0,0
  if(F.s){const bx=P.x+16,by=504+Math.sin(T*.1)*(F.s>1?3:1.2);x.strokeStyle='#fff9';x.lineWidth=1.2;x.beginPath();x.moveTo(P.x+10,P.y-34);x.quadraticCurveTo(P.x+24,P.y-60,bx,by);x.stroke();
   x.strokeStyle='#fff6';x.beginPath();x.ellipse(bx,by+2,8+(T%40)/4,3+(T%40)/12,0,0,7);x.stroke();el(bx,by,5,5,'#fff');el(bx,by-2,5,3,'#ef4444');
   if(F.s==2){x.fillStyle='#fde047';x.font='bold 30px system-ui';x.textAlign='center';x.fillText('❗',P.x,P.y-58)}
-  if(F.s==3){x.fillStyle='#000b';x.fillRect(240,64,320,40);x.fillStyle='#334155';x.fillRect(250,72,300,24);x.fillStyle='#22c55e';x.fillRect(250+F.z,72,F.zw,24);x.fillStyle='#fff';x.fillRect(250+F.mk-2,68,5,32);
-   x.font='12px system-ui';x.fillText('SPACE – húzd be a zöld sávban!',400,120)}}
+  }
  PT.forEach(p=>{x.fillStyle=p.c;x.globalAlpha=p.l/40;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()});x.globalAlpha=1;
- x.fillStyle=`rgba(10,10,60,${(1-S.e/S.me)*.32})`;x.fillRect(0,0,W,H)}
+ x.fillStyle=`rgba(10,10,60,${(1-S.e/S.me)*.32})`;x.fillRect(X0,Y0,X1-X0,Y1-Y0);drawBar()}
+function drawBar(){if(F.s!=3)return;x.setTransform(DPR,0,0,DPR,0,0);const bw=Math.min(340,VW-24),f=bw/300,bx=(VW-bw)/2,by=MOB?96:70;x.fillStyle='#000b';x.fillRect(bx-10,by-8,bw+20,56);x.fillStyle='#334155';x.fillRect(bx,by,bw,24);x.fillStyle='#22c55e';x.fillRect(bx+F.z*f,by,F.zw*f,24);x.fillStyle='#fff';x.fillRect(bx+F.mk*f-2,by-4,5,32);x.font='12px system-ui';x.textAlign='center';x.fillText(MOB?'Koppints a HÚZ gombra a zöld sávban!':'SPACE – húzd be a zöld sávban!',VW/2,by+44)}
 function upd(){T++;P.mv=0;const s=2.3+S.sp*.35;let dx=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),dy=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0);
- if(F.s)dx=dy=0;if(dx&&dy){dx*=.707;dy*=.707}if(dx||dy){P.mv=1;P.t++;if(walk(P.x+dx*s,P.y))P.x+=dx*s;if(walk(P.x,P.y+dy*s))P.y+=dy*s}
+ if(JA){dx=JX;dy=JY}else if(dx&&dy){dx*=.707;dy*=.707}if(F.s)dx=dy=0;if(dx||dy){P.mv=1;P.t++;if(walk(P.x+dx*s,P.y))P.x+=dx*s;if(walk(P.x,P.y+dy*s))P.y+=dy*s}
  if(F.s==1&&--F.t<=0){F.s=2;F.t=90;F.ri=roll()}else if(F.s==2&&--F.t<=0){F.s=0;toast('Elúszott a hal… 🐟','#f87171')}
  else if(F.s==3){F.mk+=F.sp*F.dr;if(F.mk>=300||F.mk<=0)F.dr*=-1}
  PT.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.2;p.l--});for(let i=PT.length;i--;)if(PT[i].l<=0)PT.splice(i,1);
  const n=near();let t='';if(!F.s&&n)t=n.k=='pier'?'[E] Horgászás (1 ⚡)':'[E] '+({fish:'Halpiac',up:'Fejlesztések',cas:'Kaszinó'})[n.k];if(F.s==1)t='Várj a kapásra… ([E] megszakít)';if(F.s==2)t='❗ SPACE!';
+ $('act').textContent=F.s==2?'❗ HÚZ!':F.s==3?'🎯 HÚZ!':F.s==1?'⏳ Várj':n?(n.k=='pier'?'🎣 Dobás':'🚪 Belép'):'—';$('can').style.display=F.s==1&&MOB?'block':'none';
  if(t!=tipT){tipT=t;$('tip').style.display=t?'block':'none';$('tip').textContent=t}}
-(function loop(){if(!mo())upd();scene();requestAnimationFrame(loop)})();
-function menu(){show(`<h3>⏸ Szünet</h3><p><button class=g data-a=x>▶ Folytatás</button></p><p><button data-a=help>📖 Útmutató</button></p><p><button data-a=title>🏠 Főmenü</button></p><p><button class=r data-a=reset>🆕 Új játék</button></p>`)}
+(function loop(){if(!mo())upd();scene();const v=MOB&&!mo();if(v!==tcv){tcv=v;$('tc').style.display=v?'block':'none'}requestAnimationFrame(loop)})();
+const joy=$('joy'),kn=$('kn');
+function jset(e){const r=joy.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}kn.style.transform=`translate(${dx}px,${dy}px)`;JA=1;if(Math.hypot(dx,dy)/R<.15)JX=JY=0;else{JX=dx/R;JY=dy/R}}
+joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);jset(e);e.preventDefault()});
+joy.addEventListener('pointermove',e=>{if(JA)jset(e)});
+const jend=()=>{JA=0;JX=JY=0;kn.style.transform=''};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+$('act').addEventListener('pointerdown',e=>{e.preventDefault();if(!mo())key(' ')});
+$('can').addEventListener('pointerdown',e=>{e.preventDefault();if(!mo())key('e')});
+addEventListener('resize',resize);resize();applyMob();
+function menu(){show(`<h3>⏸ Szünet</h3><p><button class=g data-a=x>▶ Folytatás</button></p><p><button data-a=help>📖 Útmutató</button></p><p><button data-a=mob>📱 Telefonos mód: ${MOB?'BE':'KI'}</button></p><p><button data-a=title>🏠 Főmenü</button></p><p><button class=r data-a=reset>🆕 Új játék</button></p>`)}
 function title(){const st=S.d>1||S.w>1||S.inv.length||S.m!=25;TITLE=1;tipT='';$('hud').style.display='none';$('tip').style.display='none';$('last').style.display='none';const e=$('mm');e.style.display='flex';
- e.innerHTML=`<div class=logo>SLOP<br>ISLAND</div><div class=sub>A HAL-LUCINÁCIÓ • AI-GENERATED™</div><button class="mb pri" data-a=play>${st?`▶ Folytatás<small>${S.w}. hét • ${S.d}. nap • 💰 ${S.m}</small>`:'▶ Új kaland indítása'}</button><button class=mb data-a=help>📖 Útmutató</button>${st?'<button class=mb data-a=reset>🆕 Új játék</button>':''}<div class=foot>WASD / nyilak • E / Space • Esc: szünet</div>`}
+ e.innerHTML=`<div class=logo>SLOP<br>ISLAND</div><div class=sub>A HAL-LUCINÁCIÓ • AI-GENERATED™</div><button class="mb pri" data-a=play>${st?`▶ Folytatás<small>${S.w}. hét • ${S.d}. nap • 💰 ${S.m}</small>`:'▶ Új kaland indítása'}</button><button class=mb data-a=help>📖 Útmutató</button><button class=mb data-a=mob>📱 Telefonos mód: ${MOB?'BE':'KI'}<small>érintős irányítás + teljes képernyő</small></button>${st?'<button class=mb data-a=reset>🆕 Új játék</button>':''}<div class=foot>WASD / nyilak • E / Space • Esc: szünet</div>`}
 function play(){TITLE=0;$('mm').style.display='none';$('hud').style.display='';hud()}
 function help(){show(`<h3>📖 Útmutató</h3><p>Mozgás: WASD / nyilak • Használat: E / Space</p><p>Horgássz a móló végén (1 ⚡ / dobás). Minél nehezebb a hal, annál nehezebb behúzni – és annál többet ér. Néha különleges napok jönnek (nehezebb / ritkább halak, nyugodt tenger). A hét végére a <b>pénzednek</b> el kell érnie a célt (a HUD-on: 🎯 Cél)!</p><p>Eladás és botfejlesztés: 🐟 Halpiac • Képességek: ⚙️ Fejlesztés • Szerencsejáték: 🎰 Kaszinó</p><p>Ha nem éred el a célt: utolsó esély a kaszinóban az összes pénzeddel.</p><button class=g data-a=${TITLE?'x':'menu'}>← Vissza</button>`)}
 function resetUI(){show(`<h3>↺ Újrakezdés</h3><p>Biztosan törlöd az állást és újrakezded a játékot?</p><button class=r data-a=rs>Igen, újrakezdem</button><button data-a=${TITLE?'x':'menu'}>Mégse</button>`)}
