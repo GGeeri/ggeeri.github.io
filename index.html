@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GGeeri // Digital Lair & Code Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07080f;
+      --card: rgba(16, 19, 32, 0.78);
+      --card-border: rgba(139, 92, 246, 0.28);
+      --neon-cyan: #00f5d4;
+      --neon-purple: #9b5de5;
+      --neon-pink: #f15bb5;
+      --neon-yellow: #fee440;
+      --text: #f4f6fb;
+      --muted: #94a3b8;
+      --glow: 0 0 28px rgba(155, 93, 229, 0.25);
+    }
+
+    body.matrix-mode {
+      --bg: #020804;
+      --card: rgba(5, 22, 10, 0.85);
+      --card-border: rgba(0, 255, 65, 0.35);
+      --neon-cyan: #00ff41;
+      --neon-purple: #008f11;
+      --neon-pink: #39ff14;
+      --neon-yellow: #adff2f;
+      --glow: 0 0 30px rgba(0, 255, 65, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+
+    /* Top HUD Bar */
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.85rem 1.25rem;
+      margin-bottom: 1.5rem;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: var(--glow);
+    }
+
+    .hud-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+    }
+
+    .pulse-orb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 12px var(--neon-cyan);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.5; }
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      padding: 0.42rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.3);
+      transform: translateY(-1px);
+    }
+
+    /* Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 1.5rem;
+      box-shadow: var(--glow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--neon-cyan);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 3D Holographic Hero Card */
+    .hero-card {
+      grid-column: span 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out;
+      background: radial-gradient(circle at top, rgba(155, 93, 229, 0.22), var(--card) 68%);
+    }
+
+    .holo-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, transparent 30%, rgba(255, 255, 255, 0.08) 50%, transparent 70%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .hero-card:hover .holo-sheen {
+      opacity: 1;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 142px;
+      height: 142px;
+      border-radius: 50%;
+      padding: 4px;
+      background: conic-gradient(from 0deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink), var(--neon-cyan));
+      margin-bottom: 1rem;
+      cursor: pointer;
+    }
+
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #fff;
+      display: block;
+    }
+
+    .hero-name {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #fff, var(--neon-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--neon-pink);
+      margin-top: 0.2rem;
+    }
+
+    .quote-box {
+      margin: 1rem 0 1.2rem;
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed rgba(0, 245, 212, 0.35);
+      font-size: 0.9rem;
+      color: var(--text);
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .quote-box:hover {
+      border-color: var(--neon-yellow);
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .neon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      color: #07080f;
+      background: linear-gradient(135deg, var(--neon-cyan), #38bdf8);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .neon-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 245, 212, 0.4);
+    }
+
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ghost-btn:hover {
+      border-color: var(--neon-pink);
+      color: var(--neon-pink);
+    }
+
+    /* Interactive Terminal Card */
+    .terminal-card {
+      grid-column: span 7;
+      display: flex;
+      flex-direction: column;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .term-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .term-output {
+      flex: 1;
+      min-height: 210px;
+      max-height: 240px;
+      overflow-y: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding-right: 0.35rem;
+    }
+
+    .term-line-cmd {
+      color: var(--neon-cyan);
+    }
+
+    .term-line-warn {
+      color: var(--neon-yellow);
+    }
+
+    .term-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .prompt-label {
+      color: var(--neon-pink);
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .term-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+    }
+
+    .quick-cmds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+    }
+
+    .cmd-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      background: rgba(155, 93, 229, 0.16);
+      border: 1px solid rgba(155, 93, 229, 0.35);
+      color: var(--neon-cyan);
+      cursor: pointer;
+    }
+
+    .cmd-pill:hover {
+      background: rgba(155, 93, 229, 0.32);
+    }
+
+    /* World Domination & Repo Section */
+    .repos-card {
+      grid-column: span 7;
+    }
+
+    .domination-meter {
+      margin-bottom: 1.35rem;
+      padding: 1rem;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 14%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink), var(--neon-cyan));
+      box-shadow: 0 0 14px var(--neon-pink);
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .repo-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .repo-item {
+      padding: 1.1rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.8rem;
+      transition: all 0.2s ease;
+    }
+
+    .repo-item:hover {
+      border-color: var(--neon-cyan);
+      transform: translateY(-3px);
+      background: rgba(0, 245, 212, 0.04);
+    }
+
+    .repo-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--neon-cyan);
+      text-decoration: none;
+    }
+
+    .repo-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    .repo-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Mini Arcade Game Card */
+    .arcade-card {
+      grid-column: span 5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 220px;
+      border-radius: 14px;
+      background: #04050a;
+      border: 1px solid rgba(0, 245, 212, 0.25);
+      display: block;
+      cursor: crosshair;
+    }
+
+    .arcade-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    /* Overdrive animation */
+    body.overdrive .card {
+      animation: rainbowBorder 2.5s linear infinite;
+    }
+
+    @keyframes rainbowBorder {
+      0% { border-color: var(--neon-cyan); }
+      33% { border-color: var(--neon-pink); }
+      66% { border-color: var(--neon-yellow); }
+      100% { border-color: var(--neon-cyan); }
+    }
+
+    @media (max-width: 900px) {
+      .hero-card, .terminal-card, .repos-card, .arcade-card {
+        grid-column: span 12;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="wrapper">
+    <!-- Top HUD -->
+    <header class="hud-bar">
+      <div class="hud-logo">
+        <span class="pulse-orb"></span>
+        <span>GGEERI // SECTOR-2026</span>
+      </div>
+      <div class="hud-controls">
+        <button class="chip-btn" id="matrixToggle" type="button">[MATRIX]</button>
+        <button class="chip-btn" id="overdriveToggle" type="button">[OVERDRIVE]</button>
+        <a class="chip-btn" href="https://github.com/GGeeri" target="_blank" rel="noopener">GITHUB ↗</a>
+      </div>
+    </header>
+
+    <!-- Bento Dashboard -->
+    <main class="bento">
+      <!-- 1. 3D Holographic Profile Card -->
+      <section class="card hero-card" id="tiltCard">
+        <div class="holo-sheen"></div>
+        <div class="card-tag" style="width: 100%;">
+          <span>ID: #001-GGEERI</span>
+          <span style="color: var(--neon-pink);">LVL 99</span>
+        </div>
+
+        <div class="avatar-ring" id="avatarTrigger" title="Kattints új idézetért!">
+          <img
+            id="avatarImg"
+            src="https://github.com/GGeeri.png"
+            alt="GGeeri Avatar"
+            onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23101320%22/><text x=%2250%22 y=%2258%22 font-family=%22monospace%22 font-size=%2234%22 fill=%22%2300f5d4%22 text-anchor=%22middle%22>GG</text></svg>'"
+          />
+        </div>
+
+        <h1 class="hero-name" id="profileName">GGeeri</h1>
+        <div class="hero-role">@GGeeri • Mastermind & Developer</div>
+
+        <div class="quote-box" id="quoteBox" title="Kattints a következő aranyköpéshez!">
+          „Mi a fene?! Már megint élesben teszteled a kódot?”
+        </div>
+
+        <div class="hero-actions">
+          <a href="https://github.com/GGeeri" target="_blank" rel="noopener" class="neon-btn">
+            GitHub Profil ↗
+          </a>
+          <a href="https://github.com/GGeeri/ggeeri.github.io" target="_blank" rel="noopener" class="ghost-btn">
+            Forráskód
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. Interactive Terminal -->
+      <section class="card terminal-card">
+        <div class="term-header">
+          <div class="dots">
+            <span style="background: #ff5f56;"></span>
+            <span style="background: #ffbd2e;"></span>
+            <span style="background: #27c93f;"></span>
+          </div>
+          <span style="font-size: 0.78rem; color: var(--muted);">bash — ggeeri@github.io</span>
+        </div>
+
+        <div class="term-output" id="termOutput">
+          <div><span class="term-line-cmd">[SYSTEM]</span> Üdv GGeeri digitális laborjában!</div>
+          <div>Írj be egy parancsot vagy kattints lentre (pl. <span class="term-line-warn">help</span>, <span class="term-line-warn">plan</span>, <span class="term-line-warn">matrix</span>):</div>
+        </div>
+
+        <div class="quick-cmds">
+          <button type="button" class="cmd-pill" data-cmd="help">help</button>
+          <button type="button" class="cmd-pill" data-cmd="whoami">whoami</button>
+          <button type="button" class="cmd-pill" data-cmd="repos">repos</button>
+          <button type="button" class="cmd-pill" data-cmd="plan">plan</button>
+          <button type="button" class="cmd-pill" data-cmd="matrix">matrix</button>
+          <button type="button" class="cmd-pill" data-cmd="clear">clear</button>
+        </div>
+
+        <form class="term-input-row" id="termForm">
+          <span class="prompt-label">ggeeri@lair:~$</span>
+          <input
+            type="text"
+            id="termInput"
+            class="term-input"
+            placeholder="Parancs beírása..."
+            autocomplete="off"
+          />
+        </form>
+      </section>
+
+      <!-- 3. World Domination & Repositories -->
+      <section class="card repos-card">
+        <div class="card-tag">
+          <span>AKTÍV PROJEKTEK & REPÓK</span>
+          <span id="repoCounter">1 PUBLIC REPO</span>
+        </div>
+
+        <div class="domination-meter">
+          <div class="meter-top">
+            <span>VILÁGURALOM STÁTUSZ (2026)</span>
+            <span style="color: var(--neon-cyan);" id="domPercent">2% (2 COMMIT / ÁPRILIS)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="domBar"></div>
+          </div>
+        </div>
+
+        <div class="repo-list" id="repoList">
+          <article class="repo-item">
+            <div>
+              <a href="https://github.com/GGeeri/ggeeri.github.io" target="_blank" rel="noopener" class="repo-title">
+                ggeeri.github.io
+              </a>
+              <p class="repo-desc">
+                Személyes főhadiszállás és interaktív GitHub Pages portfólió oldal.
+              </p>
+            </div>
+            <div class="repo-footer">
+              <span>● HTML / JS</span>
+              <span>★ 1 • ⑂ 1</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. Built-in Mini Arcade: Bug Blaster -->
+      <section class="card arcade-card">
+        <div class="card-tag">
+          <span>MINI ARCADE // BUG BLASTER</span>
+          <span id="scoreDisplay" style="color: var(--neon-yellow);">PONT: 0</span>
+        </div>
+
+        <canvas id="gameCanvas" width="400" height="220"></canvas>
+
+        <div class="arcade-footer">
+          <span style="color: var(--muted);">Mozgás: egér/ujj • Lövés: kattintás</span>
+          <button type="button" class="cmd-pill" id="resetGameBtn">Újraindít</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* 1. Interactive Background Particle Constellation */
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let particles = [];
+    let mouse = { x: -999, y: -999 };
+
+    function resizeBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeBg);
+    resizeBg();
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    for (let i = 0; i < 55; i++) {
+      particles.push({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: (Math.random() - 0.5) * 0.6,
+        r: Math.random() * 2 + 1
+      });
+    }
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      const isMatrix = document.body.classList.contains('matrix-mode');
+      const dotColor = isMatrix ? 'rgba(0, 255, 65, 0.55)' : 'rgba(0, 245, 212, 0.45)';
+      const lineColor = isMatrix ? 'rgba(0, 255, 65, 0.14)' : 'rgba(155, 93, 229, 0.16)';
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > bgCanvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > bgCanvas.height) p.vy *= -1;
+
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = dotColor;
+        bgCtx.fill();
+
+        const dxMouse = p.x - mouse.x;
+        const dyMouse = p.y - mouse.y;
+        const distMouse = Math.hypot(dxMouse, dyMouse);
+        if (distMouse < 140) {
+          bgCtx.beginPath();
+          bgCtx.moveTo(p.x, p.y);
+          bgCtx.lineTo(mouse.x, mouse.y);
+          bgCtx.strokeStyle = lineColor;
+          bgCtx.stroke();
+        }
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const d = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (d < 110) {
+            bgCtx.beginPath();
+            bgCtx.moveTo(p.x, p.y);
+            bgCtx.lineTo(p2.x, p2.y);
+            bgCtx.strokeStyle = lineColor;
+            bgCtx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    /* 2. 3D Holographic Card Tilt + Stewie Quotes */
+    const tiltCard = document.getElementById('tiltCard');
+    tiltCard.addEventListener('mousemove', (e) => {
+      const rect = tiltCard.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const rotateX = ((y / rect.height) - 0.5) * -12;
+      const rotateY = ((x / rect.width) - 0.5) * 12;
+      tiltCard.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    tiltCard.addEventListener('mouseleave', () => {
+      tiltCard.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+    });
+
+    const quotes = [
+      '„Mi a fene?! Már megint élesben teszteled a kódot?”',
+      '„A győzelem az enyém lesz! ...amint lefordul a projekt.”',
+      '„2026-ban már 2 commit megvolt. A világuralom megállíthatatlan!”',
+      '„Nem bug, hanem egyelőre dokumentálatlan szuperképesség.”',
+      '„ggeeri.github.io online. Mindenki őrizze meg a nyugalmát!”'
+    ];
+    let qIndex = 0;
+
+    function nextQuote() {
+      qIndex = (qIndex + 1) % quotes.length;
+      document.getElementById('quoteBox').textContent = quotes[qIndex];
+    }
+    document.getElementById('quoteBox').addEventListener('click', nextQuote);
+    document.getElementById('avatarTrigger').addEventListener('click', nextQuote);
+
+    /* 3. Interactive Terminal */
+    const termOutput = document.getElementById('termOutput');
+    const termForm = document.getElementById('termForm');
+    const termInput = document.getElementById('termInput');
+    let cachedRepos = ['ggeeri.github.io (Public • 1 fork)'];
+
+    function printLine(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      termOutput.appendChild(div);
+      termOutput.scrollTop = termOutput.scrollHeight;
+    }
+
+    function runCommand(raw) {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+      printLine(`<span class="term-line-cmd">ggeeri@lair:~$</span> ${raw}`);
+
+      switch (cmd) {
+        case 'help':
+          printLine('Elérhető parancsok: <span class="term-line-warn">whoami</span>, <span class="term-line-warn">repos</span>, <span class="term-line-warn">plan</span>, <span class="term-line-warn">matrix</span>, <span class="term-line-warn">overdrive</span>, <span class="term-line-warn">clear</span>');
+          break;
+        case 'whoami':
+          printLine('Felhasználó: <b>GGeeri</b> | Bázis: github.com/GGeeri | Státusz: Főállású kód-stratéga.');
+          break;
+        case 'repos':
+          printLine('Publikus repók: ' + cachedRepos.join(', '));
+          break;
+        case 'plan':
+          printLine('1. fázis: ggeeri.github.io elindítása [KÉSZ]<br>2. fázis: Áprilisi 2 commit végrehajtása [KÉSZ]<br>3. fázis: Teljes világuralom [FOLYAMATBAN...]');
+          document.getElementById('domBar').style.width = '42%';
+          break;
+        case 'matrix':
+          document.body.classList.toggle('matrix-mode');
+          printLine('Matrix mód átkapcsolva.');
+          break;
+        case 'overdrive':
+          document.body.classList.toggle('overdrive');
+          printLine('Neon Overdrive mód átkapcsolva!');
+          break;
+        case 'clear':
+          termOutput.innerHTML = '';
+          break;
+        default:
+          printLine(`Ismeretlen parancs: <b>${cmd}</b>. Írd be: <span class="term-line-warn">help</span>`);
+      }
+    }
+
+    termForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runCommand(termInput.value);
+      termInput.value = '';
+    });
+
+    document.querySelectorAll('.cmd-pill[data-cmd]').forEach((btn) => {
+      btn.addEventListener('click', () => runCommand(btn.dataset.cmd));
+    });
+
+    document.getElementById('matrixToggle').addEventListener('click', () => runCommand('matrix'));
+    document.getElementById('overdriveToggle').addEventListener('click', () => runCommand('overdrive'));
+
+    /* 4. Live GitHub API Sync */
+    async function syncGitHub() {
+      try {
+        const [uRes, rRes] = await Promise.all([
+          fetch('https://api.github.com/users/GGeeri'),
+          fetch('https://api.github.com/users/GGeeri/repos?sort=updated')
+        ]);
+        if (!uRes.ok || !rRes.ok) return;
+        const user = await uRes.json();
+        const repos = await rRes.json();
+
+        if (user.name) document.getElementById('profileName').textContent = user.name;
+        if (user.avatar_url) document.getElementById('avatarImg').src = user.avatar_url;
+
+        if (Array.isArray(repos) && repos.length > 0) {
+          document.getElementById('repoCounter').textContent = `${repos.length} PUBLIC REPO`;
+          cachedRepos = repos.map((r) => `${r.name} (★${r.stargazers_count} / ⑂${r.forks_count})`);
+          const list = document.getElementById('repoList');
+          list.innerHTML = '';
+          repos.forEach((r) => {
+            const item = document.createElement('article');
+            item.className = 'repo-item';
+            item.innerHTML = `
+              <div>
+                <a href="${r.html_url}" target="_blank" rel="noopener" class="repo-title">${r.name}</a>
+                <p class="repo-desc">${r.description || 'Interaktív GitHub projekt a GGeeri laborból.'}</p>
+              </div>
+              <div class="repo-footer">
+                <span>● ${r.language || 'HTML / JS'}</span>
+                <span>★ ${r.stargazers_count} • ⑂ ${r.forks_count}</span>
+              </div>
+            `;
+            list.appendChild(item);
+          });
+        }
+      } catch (_) {}
+    }
+    syncGitHub();
+
+    /* 5. Mini Arcade Game: Bug Blaster */
+    const gCanvas = document.getElementById('gameCanvas');
+    const gCtx = gCanvas.getContext('2d');
+    const scoreEl = document.getElementById('scoreDisplay');
+    let shipX = 200;
+    let bullets = [];
+    let bugs = [];
+    let score = 0;
+
+    function resetGame() {
+      bullets = [];
+      bugs = [];
+      score = 0;
+      scoreEl.textContent = 'PONT: 0';
+    }
+    document.getElementById('resetGameBtn').addEventListener('click', resetGame);
+
+    gCanvas.addEventListener('mousemove', (e) => {
+      const rect = gCanvas.getBoundingClientRect();
+      shipX = ((e.clientX - rect.left) / rect.width) * gCanvas.width;
+    });
+
+    gCanvas.addEventListener('touchmove', (e) => {
+      const rect = gCanvas.getBoundingClientRect();
+      shipX = ((e.touches[0].clientX - rect.left) / rect.width) * gCanvas.width;
+    }, { passive: true });
+
+    gCanvas.addEventListener('click', () => {
+      bullets.push({ x: shipX, y: gCanvas.height - 26 });
+    });
+
+    setInterval(() => {
+      if (bugs.length < 7) {
+        bugs.push({
+          x: Math.random() * (gCanvas.width - 30) + 15,
+          y: -12,
+          speed: 1.1 + Math.random() * 1.2
+        });
+      }
+    }, 950);
+
+    function loopGame() {
+      gCtx.fillStyle = '#04050a';
+      gCtx.fillRect(0, 0, gCanvas.width, gCanvas.height);
+
+      // Ship
+      gCtx.fillStyle = '#00f5d4';
+      gCtx.beginPath();
+      gCtx.moveTo(shipX, gCanvas.height - 28);
+      gCtx.lineTo(shipX - 13, gCanvas.height - 8);
+      gCtx.lineTo(shipX + 13, gCanvas.height - 8);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Bullets
+      gCtx.fillStyle = '#fee440';
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        bullets[i].y -= 5.5;
+        gCtx.fillRect(bullets[i].x - 2, bullets[i].y, 4, 10);
+        if (bullets[i].y < 0) bullets.splice(i, 1);
+      }
+
+      // Bugs
+      for (let i = bugs.length - 1; i >= 0; i--) {
+        const b = bugs[i];
+        b.y += b.speed;
+        gCtx.fillStyle = '#f15bb5';
+        gCtx.beginPath();
+        gCtx.arc(b.x, b.y, 9, 0, Math.PI * 2);
+        gCtx.fill();
+
+        // Hit detection
+        for (let j = bullets.length - 1; j >= 0; j--) {
+          if (Math.hypot(b.x - bullets[j].x, b.y - bullets[j].y) < 13) {
+            bugs.splice(i, 1);
+            bullets.splice(j, 1);
+            score += 10;
+            scoreEl.textContent = `PONT: ${score}`;
+            break;
+          }
+        }
+
+        if (b && b.y > gCanvas.height + 10) {
+          bugs.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(loopGame);
+    }
+    loopGame();
+  </script>
+</body>
+</html>
