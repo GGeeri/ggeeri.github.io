@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slop Island – a Hal-lucináció</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{background:#06141f;color:#f4f6fb;font:14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#w{position:relative;width:min(100vw - 12px,(100vh - 12px)*800/520)}
+#c{width:100%;display:block;border-radius:14px;box-shadow:0 0 40px #000a;background:#0b3d6b}
+#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:600;pointer-events:none}
+#hud span,#hud button{background:#0009;padding:5px 10px;border-radius:9px;backdrop-filter:blur(4px)}
+#hud button{pointer-events:auto;border:1px solid #fff4;color:#fff;cursor:pointer}#hud button:first-of-type{margin-left:auto}
+#last{position:absolute;top:50px;left:50%;transform:translateX(-50%);display:none;background:#7f1d1dcc;color:#fecaca;border:2px solid #ef4444;padding:4px 18px;border-radius:10px;font-weight:800;letter-spacing:.1em;pointer-events:none;animation:pl 1s infinite alternate}@keyframes pl{to{box-shadow:0 0 18px #ef4444;transform:translateX(-50%) scale(1.06)}}
+#tip{position:absolute;top:92px;left:50%;transform:translateX(-50%);background:#000b;padding:7px 14px;border-radius:10px;font-weight:700;display:none;white-space:nowrap}
+#toast{position:absolute;top:132px;left:50%;transform:translateX(-50%);background:#000c;padding:8px 16px;border-radius:10px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;text-align:center}
+#mm{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:14px;background:radial-gradient(#0000 40%,#0006)}
+#mm .logo{font-size:clamp(30px,7vw,66px);font-weight:900;letter-spacing:.08em;line-height:1;background:linear-gradient(#fff3c4,#ffb36b 55%,#ff5e8a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 #5b1d4a) drop-shadow(0 0 18px #ff8a5c88);animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-6px)}}
+#mm .sub{color:#ffe6c7;letter-spacing:.3em;font-size:12px;margin-bottom:14px;text-shadow:0 2px 6px #000a}
+#mm .mb{width:min(300px,80%);padding:12px 18px;font-size:17px;border-radius:14px;background:#ffffff1f;border:1px solid #ffffff55;backdrop-filter:blur(6px);margin:0;text-shadow:0 1px 3px #0008;transition:.15s}
+#mm .mb:hover{transform:translateY(-2px) scale(1.03);background:#ffffff38}
+#mm .mb.pri{background:linear-gradient(135deg,#ff9f43,#ff4d79);border-color:#ffd2a8;box-shadow:0 6px 22px #ff4d7966}
+#mm small{display:block;font-weight:500;font-size:11px;opacity:.85}
+#mm .foot{margin-top:14px;font-size:11px;color:#ffe6c7aa}
+#m{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000a;border-radius:14px;overflow:auto}
+#m>div{background:linear-gradient(#1b2a3d,#111b29);border:2px solid #4b6a8f;border-radius:16px;padding:20px 24px;min-width:300px;max-width:92%;max-height:96%;overflow:auto;text-align:center}
+h3{margin-bottom:10px;font-size:20px}p{margin:6px 0}
+button{font:inherit;font-weight:700;background:#2f7dd1;border:0;color:#fff;padding:7px 13px;border-radius:9px;cursor:pointer;margin:3px}
+button:hover{filter:brightness(1.2)}button.g{background:#2f9d57}button.r{background:#c0392b}
+table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:5px;text-align:left;border-bottom:1px solid #fff2}
+input{font:inherit;width:90px;padding:5px;border-radius:7px;border:0;text-align:center}
+.big{font-size:42px;font-weight:800;margin:10px}.card{display:inline-block;background:#fff;color:#111;border-radius:7px;padding:8px 6px;margin:2px;font-weight:800;min-width:34px}
+</style></head><body>
+<div id="w"><canvas id="c" width="800" height="520"></canvas><div id="hud"></div><div id="last">UTOLSÓ NAP!</div><div id="tip"></div><div id="toast"></div><div id="mm"></div><div id="m"><div id="mi"></div></div></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),W=800,H=520;
+const RN=[['Gyakori','#9aa5b1'],['Szokatlan','#4ade80'],['Ritka','#38bdf8'],['Epikus','#c084fc'],['Legendás','#fbbf24']];
+const FS=[[['Szardínia',.2,.8,14],['Keszeg',.3,1.5,10],['Ponty',1,6,4]],[['Pisztráng',.5,3,12],['Süllő',1,7,5],['Harcsa',2,12,3]],[['Tonhal',5,30,3],['Barrakúda',3,15,5],['Kardhal',10,60,1.6]],[['Mandarinhal',.5,4,55],['Mantaráj',20,120,1.8],['Villámangolna',5,30,8]],[['Aranykárász',2,12,50],['Leviatán-fióka',30,200,3],['Holdhal',100,500,1.4]]];
+const EV={heavy:'🐋 Óriáshal-nap: nehezebb halak',rare:'✨ Ritka áramlat: ritkább halak',easy:'🌊 Nyugodt tenger: könnyebb horgászat'};
+const rollEv=()=>{S.ev=Math.random()<.4?['heavy','rare','easy'][Math.floor(Math.random()*3)]:''};
+const RODS=['Fabot','Bambuszbot','Üvegszálas bot','Karbonbot','Titánbot','Mitikus bot'],RC=[60,160,400,900,2000];
+const UP={me:['Energia (+2 max)',()=>(S.me-10)/2,l=>Math.round(40*1.8**l),8,()=>{S.me+=2;S.e+=2}],
+sk:['Ügyesség (nagyobb zóna)',()=>S.sk,l=>Math.round(60*1.8**l),6,()=>S.sk++],
+sp:['Sebesség (gyorsabb mozgás)',()=>S.sp,l=>Math.round(50*1.7**l),5,()=>S.sp++],
+bt:['Csali (gyorsabb kapás)',()=>S.bt,l=>Math.round(70*1.8**l),5,()=>S.bt++]};
+const init=()=>({m:25,e:10,me:10,d:1,w:1,wv:0,inv:[],rod:0,sk:0,sp:0,bt:0,seen:0,ev:''});
+let S;try{S=JSON.parse(localStorage.getItem('fishIsland'))}catch(_){}S=S||init();
+const save=()=>{try{localStorage.setItem('fishIsland',JSON.stringify(S))}catch(_){}};
+const quota=()=>Math.round(180*1.45**(S.w-1)/10)*10;
+const odds=()=>{const L=S.rod,w=[62-9*L,26,9+3*L,2.5+2*L,.3+.9*L];if(S.ev=='rare'){w[0]*=.6;w[2]*=2;w[3]*=2.5;w[4]*=3}return w};
+const P={x:400,y:330,t:0,mv:0},K={},PT=[];let TITLE=1,MT=0;let F={s:0,t:0},T=0,resc=0,bet=0,tipT='';
+const BL=[{k:'fish',x:210,y:205,w:110,h:70,wl:'#c79a62',rf:'#b8503a',l:'🐟 Halpiac'},{k:'up',x:590,y:205,w:110,h:70,wl:'#6f9fb8',rf:'#3f5f73',l:'⚙️ Fejlesztés'},{k:'cas',x:400,y:150,w:160,h:90,wl:'#4a2060',rf:'#d6a94a',l:'🎰 KASZINÓ'}];
+const PL=[[120,270],[690,280],[260,340],[540,350],[90,215],[710,210],[330,380],[470,385]];
+function toast(t,c){const e=$('toast');e.textContent=t;e.style.color=c||'#fff';e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2200)}
+const show=h=>{$('mi').innerHTML=h;$('m').style.display='flex'},hide=()=>{$('m').style.display='none'},mo=()=>$('m').style.display=='flex'||TITLE;
+function hud(){$('hud').innerHTML=`<span>💰 ${S.m}</span><span>⚡ ${S.e}/${S.me}</span><span>📅 Nap ${S.d}/7 · ${S.w}. hét</span><span style="border:2px solid ${S.m>=quota()?'#22c55e':S.d>=7?'#ef4444':S.d>=5?'#fb923c':'transparent'}">🎯 Cél: ${S.m}/${quota()}💰</span>${S.ev?`<span style="background:#6d28d9cc">${EV[S.ev]}</span>`:''}<span>🎒 ${S.inv.length}</span><button data-a=menu>☰ Menü</button><button data-a=reset>↺ Reset</button><button data-a=sleep>🌙 ${S.d>=7?'Hét lezárása':'Alvás'}</button>`;$('last').style.display=!TITLE&&S.d>=7?'block':'none'}
+setInterval(hud,250);
+function roll(){const w=odds(),s=w.reduce((a,b)=>a+b);let r=Math.random()*s;for(let i=0;i<5;i++)if((r-=w[i])<0)return i;return 0}
+const blk=(a,b)=>BL.some(h=>a>h.x-h.w/2-8&&a<h.x+h.w/2+8&&b>h.y-h.h-50&&b<h.y);
+const walk=(a,b)=>!blk(a,b)&&((a-400)/330)**2+((b-250)/185)**2<1||(a>374&&a<426&&b>=250&&b<496);
+function near(){for(const b of BL)if(Math.hypot(P.x-b.x,P.y-b.y)<52)return b;if(P.y>470&&Math.abs(P.x-400)<30)return{k:'pier'}}
+function key(k){
+ if(F.s==2){F.s=3;const ri=F.ri,f=FS[ri][Math.floor(Math.random()*3)],e=S.ev;let kg=f[1]+(f[2]-f[1])*Math.random()**1.5;if(e=='heavy')kg=Math.min(f[2]*1.3,kg*1.5);F.f=f;F.kg=kg;const rel=Math.min(1,(kg-f[1])/(f[2]-f[1])),ez=e=='easy';F.zw=Math.max(26,(66+S.sk*14)*(1-rel*.5)*(ez?1.5:1));F.z=10+Math.random()*(280-F.zw);F.mk=0;F.dr=1;F.sp=(3.1+rel*2.3)*(ez?.7:1);return}
+ if(F.s==3){const c=F.mk,ok=c>F.z&&c<F.z+F.zw;F.s=0;if(ok)catchF();else toast('A hal elszabadult! 🐟💨','#f87171');return}
+ if(F.s==1){if(k=='e'){F.s=0;toast('Bedobás megszakítva')}return}
+ const n=near();if(!n)return;
+ if(n.k=='fish')fishShop();else if(n.k=='up')upShop();else if(n.k=='cas')casino();
+ else if(S.e<=0)toast('Elfogyott az energiád! Aludj egyet 🌙','#fbbf24');
+ else{S.e--;F={s:1,t:(50+Math.random()*120)*(1-S.bt*.1)};}
+}
+function catchF(){const ri=F.ri,f=F.f,kg=F.kg,v=Math.max(1,Math.round(kg*f[3]));S.inv.push({n:f[0],r:ri,v,kg:+kg.toFixed(1)});S.wv+=v;toast(`${f[0]} • ${kg.toFixed(1)} kg (${RN[ri][0]}) – ${v}💰`,RN[ri][1]);save();
+ for(let i=0;i<22;i++)PT.push({x:P.x+14,y:505,vx:(Math.random()-.5)*4,vy:-Math.random()*5-1,l:40,c:RN[ri][1]})}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+ if(k=='escape'&&!mo()){menu();return}if(mo())return;K[k]=1;if(k=='e'||k==' ')key(k)});
+addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
+/* ---------- boltok ---------- */
+function fishShop(){const c=[0,0,0,0,0],v=[0,0,0,0,0];S.inv.forEach(f=>{c[f.r]++;v[f.r]+=f.v});const o=odds(),sm=o.reduce((a,b)=>a+b);
+ let h=`<h3>🐟 Halpiac</h3><p>💰 ${S.m}</p><table>`;
+ for(let i=4;i>=0;i--)h+=`<tr><td style="color:${RN[i][1]}">${RN[i][0]}</td><td>${c[i]} db</td><td>${v[i]}💰</td><td>${(o[i]/sm*100).toFixed(1)}% esély</td><td>${c[i]?`<button class=g data-a=sell data-r=${i}>Eladás</button>`:''}</td></tr>`;
+ h+=`</table><button class=g data-a=sell data-r=all>Mindet eladom (${v.reduce((a,b)=>a+b)}💰)</button><hr style="margin:12px 0;opacity:.2"><p>🎣 <b>${RODS[S.rod]}</b> (${S.rod}/5) – jobb bot = ritkább halak</p>`;
+ h+=S.rod<5?`<button data-a=rod>Fejlesztés: ${RODS[S.rod+1]} – ${RC[S.rod]}💰</button>`:'<p>Maximális bot!</p>';
+ show(h+'<p><button class=r data-a=x>Kilépés</button></p>')}
+function upShop(){let h=`<h3>⚙️ Fejlesztések</h3><p>💰 ${S.m}</p><table>`;
+ for(const k in UP){const u=UP[k],l=u[1](),mx=l>=u[3];h+=`<tr><td>${u[0]}</td><td>Szint ${l}/${u[3]}</td><td>${mx?'MAX':`<button data-a=up data-k=${k}>${u[2](l)}💰</button>`}</td></tr>`}
+ show(h+'</table><button class=r data-a=x>Kilépés</button>')}
+function sleep(){if(S.d>=7)return weekEnd();S.d++;S.e=S.me;rollEv();save();toast('☀️ Új nap! '+(S.ev?EV[S.ev]:'Energia feltöltve'),'#fbbf24')}
+function weekEnd(){const q=quota();if(S.m>=q){const b=Math.round(q*.3);S.m+=b;show(`<h3>🎉 Hét teljesítve!</h3><p>Pénzed: ${S.m}/${q}💰</p><p>Bónusz: +${b}💰</p><button class=g data-a=nw>Következő hét</button>`)}
+ else{resc=1;rescueUI()}}
+function rescueUI(){show(`<h3>⚠️ Nem érted el a heti célt</h3><p>Pénzed: ${S.m}/${quota()}💰.</p><p><b>Utolsó esély:</b> tedd fel az <b>összes pénzed</b> (${Math.max(S.m,10)}💰) egy játékra! Ha nyersz, mehet tovább, ha nem, vége.</p>${gbtn()}`)}
+const bk='<button class=r data-a=back>↩ Visszalépés (tét vissza)</button>';
+const gbtn=()=>'<button data-a=g data-g=rl>🎡 Rulett</button><button data-a=g data-g=bj>🃏 Blackjack</button><button data-a=g data-g=pk>🔻 Plinko</button>';
+function casino(){resc=0;show(`<h3>🎰 Kaszinó</h3><p>💰 ${S.m}</p><p>Tét: <input id=bet type=number min=1 value=${Math.min(10,S.m)}></p>${gbtn()}<p><button class=r data-a=x>Kilépés</button></p>`)}
+function settle(p,msg){S.m+=p;save();let h=`<h3>${msg}</h3><p>Kifizetés: <b>${p}💰</b></p>`;
+ if(resc){if(p>=bet){resc=0;h+='<p>🎉 Megmenekültél! Új hét kezdődik.</p><button class=g data-a=nw>Tovább</button>'}else return over();}
+ else h+='<button class=g data-a=cas>Vissza a kaszinóba</button>';show(h)}
+function over(){localStorage.removeItem('fishIsland');show(`<h3>💀 Vége a játéknak</h3><p>${S.w}. hétig jutottál.</p><button class=g data-a=rs>Új játék</button>`)}
+function start(g){if(resc){if(S.m<10)S.m=10;bet=S.m}else{bet=Math.floor($('bet').value)||0;if(bet<1||bet>S.m){toast('Érvénytelen tét','#f87171');return}}
+ S.m-=bet;({rl:rlUI,bj:bj,pk:plinko})[g]()}
+const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36],col=n=>n==0?'#2f9d57':REDS.includes(n)?'#e0245e':'#222';
+function rlUI(){show(`<h3>🎡 Rulett</h3><p>Tét: ${bet}💰 – válassz:</p><button class=r data-a=rs2 data-c=r>Piros ×2</button><button style="background:#222" data-a=rs2 data-c=b>Fekete ×2</button><button class=g data-a=rs2 data-c=g>Zöld 0 ×36</button><p>${bk}</p>`)}
+function spin(c){let i=0;const fin=Math.floor(Math.random()*37);(function t(){const n=i<24?Math.floor(Math.random()*37):fin;show(`<h3>🎡 Rulett</h3><div class=big style="color:${col(n)};text-shadow:0 0 14px ${col(n)}">${n}</div>`);
+ if(i++<24)setTimeout(t,60+i*7);else{const w=(c=='g'&&fin==0)?bet*36:(c=='r'&&REDS.includes(fin)||c=='b'&&fin>0&&!REDS.includes(fin))?bet*2:0;setTimeout(()=>settle(w,w?'Nyertél!':'Vesztettél'),600)}})()}
+let BJ;const dr=()=>{const r=1+Math.floor(Math.random()*13);return{l:r==1?'A':r>10?'JQK'[r-11]:r,v:Math.min(10,r)}};
+const tot=h=>{let s=h.reduce((a,c)=>a+c.v,0);return h.some(c=>c.v==1)&&s+10<=21?s+10:s};
+const cd=(h,hid)=>h.map((c,i)=>`<span class=card>${hid&&i?'?':c.l}</span>`).join('');
+function bj(){BJ={p:[dr(),dr()],d:[dr(),dr()]};if(tot(BJ.p)==21)return settle(Math.floor(bet*2.5),'🃏 Blackjack!');bjUI(1)}
+function bjUI(hid){show(`<h3>🃏 Blackjack</h3><p>Tét: ${bet}💰</p><p>Osztó${hid?'':` (${tot(BJ.d)})`}:</p>${cd(BJ.d,hid)}<p>Te (${tot(BJ.p)}):</p>${cd(BJ.p)}<p><button data-a=hit>Kérek</button><button class=g data-a=st>Megállok</button></p>${BJ.p.length==2?`<p>${bk}</p>`:''}`)}
+function hit(){BJ.p.push(dr());if(tot(BJ.p)>21)return settle(0,'Túlléptél! 💥');bjUI(1)}
+function st(){while(tot(BJ.d)<17)BJ.d.push(dr());const a=tot(BJ.p),b=tot(BJ.d);
+ if(b>21||a>b)settle(bet*2,`Nyertél! (${a} vs ${b})`);else if(a==b)settle(bet,`Döntetlen (${a})`);else settle(0,`Az osztó nyert (${b})`)}
+function plinko(){show(`<h3>🔻 Plinko</h3><p>Tét: ${bet}💰</p><button class=g data-a=drop>Golyó eldobása</button><p>${bk}</p>`)}
+function plinkoRun(){const R=[...Array(8)].map(()=>Math.random()<.5),M=[12,3,1.5,.5,.3,.5,1.5,3,12];show('<h3>🔻 Plinko</h3><canvas id=pk width=340 height=335></canvas>');
+ const k=$('pk').getContext('2d'),pos=p=>{const c=R.slice(0,p).filter(Boolean).length;return[170+(2*c-p)*18,p<8?40+p*32:312]};let f=0;
+ (function L(){k.clearRect(0,0,340,335);for(let i=0;i<8;i++)for(let j=0;j<=i;j++){k.fillStyle='#cbd5e1';k.beginPath();k.arc(170+(2*j-i)*18,40+i*32,3.5,0,7);k.fill()}
+ k.font='bold 11px sans-serif';k.textAlign='center';M.forEach((m,i)=>{const cx=170+(2*i-8)*18;k.fillStyle=m>=3?'#f15bb5':m>=1?'#fbbf24':'#475569';k.fillRect(cx-16,298,32,26);k.fillStyle='#000';k.fillText(m+'×',cx,315)});
+ const p=Math.floor(f/18);if(p>=8){const n=R.filter(Boolean).length;return setTimeout(()=>settle(Math.round(bet*M[n]),`Plinko: ${M[n]}×`),500)}
+ const q=(f%18)/18,a=pos(p),b=pos(p+1),bx=a[0]+(b[0]-a[0])*q,by=a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*10;
+ k.fillStyle='#fff';k.shadowColor='#00f5d4';k.shadowBlur=14;k.beginPath();k.arc(bx,by-8,7,0,7);k.fill();k.shadowBlur=0;f++;requestAnimationFrame(L)})()}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-a]');if(!d)return;const D=d.dataset;
+ switch(D.a){case'x':hide();break;case'sleep':if(!mo())sleep();break;case'nw':S.w++;S.d=1;S.wv=0;S.e=S.me;rollEv();save();hide();toast('Új hét kezdődik! '+(S.ev?EV[S.ev]:''));break;
+ case'rs':S=init();S.seen=1;resc=0;F={s:0,t:0};PT.length=0;P.x=400;P.y=330;save();hide();play();toast('Új játék kezdődik!');break;case'menu':menu();break;case'play':play();break;case'title':hide();title();break;case'help':help();break;case'reset':resetUI();break;case'cas':casino();break;case'back':S.m+=bet;bet=0;save();resc?rescueUI():casino();break;case'drop':plinkoRun();break;case'g':start(D.g);break;case'rs2':spin(D.c);break;case'hit':hit();break;case'st':st();break;
+ case'sell':{let t=0;S.inv=S.inv.filter(f=>{if(D.r=='all'||f.r==D.r){t+=f.v;return 0}return 1});S.m+=t;save();fishShop();toast(`+${t}💰`,'#fbbf24');break}
+ case'rod':if(S.m>=RC[S.rod]){S.m-=RC[S.rod];S.rod++;save();fishShop();toast('Új horgászbot! 🎣','#4ade80')}else toast('Nincs elég pénzed','#f87171');break;
+ case'up':{const u=UP[D.k],c=u[2](u[1]());if(S.m>=c){S.m-=c;u[4]();save();upShop()}else toast('Nincs elég pénzed','#f87171');break}}});
+/* ---------- rajzolás ---------- */
+const el=(a,b,rx,ry,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()};
+function menuScene(){MT++;const t=MT,hz=300;let g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#150a35');g.addColorStop(.5,'#7b2d7a');g.addColorStop(.85,'#f0627a');g.addColorStop(1,'#ffb36b');x.fillStyle=g;x.fillRect(0,0,W,hz);
+ for(let i=0;i<40;i++){x.fillStyle=`rgba(255,255,255,${.25+.5*Math.abs(Math.sin(t*.02+i))})`;x.fillRect((i*97)%W,(i*53)%170,1.6,1.6)}
+ x.shadowColor='#ffd27a';x.shadowBlur=70;x.fillStyle='#ffe3a1';x.beginPath();x.arc(560,hz,66,0,7);x.fill();x.shadowBlur=0;
+ for(let i=0;i<4;i++){const cx=((t*.25+i*260)%(W+240))-120,cy=70+i*38;el(cx,cy,60,11,'rgba(255,190,190,.25)');el(cx+30,cy-8,34,9,'rgba(255,190,190,.25)')}
+ for(let i=0;i<3;i++){const bx=((t*.9+i*210)%(W+80))-40,by=100+i*28+Math.sin(t*.05+i)*6,f=Math.sin(t*.2+i)*5;x.strokeStyle='#2a1030';x.lineWidth=2;x.beginPath();x.moveTo(bx-8,by-f);x.quadraticCurveTo(bx-3,by-4,bx,by);x.quadraticCurveTo(bx+3,by-4,bx+8,by-f);x.stroke()}
+ g=x.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#f08a7a');g.addColorStop(.12,'#7b4a8f');g.addColorStop(1,'#0b1b45');x.fillStyle=g;x.fillRect(0,hz,W,H-hz);
+ for(let i=0;i<12;i++){const w=110-i*6+Math.sin(t*.05+i)*8;x.fillStyle=`rgba(255,226,160,${.55-i*.04})`;x.fillRect(560-w/2,hz+6+i*i*1.5,w,2.5)}
+ x.fillStyle='#1b1030';x.beginPath();x.ellipse(150,hz+2,110,15,0,Math.PI,0);x.fill();x.strokeStyle='#1b1030';x.lineWidth=4;x.beginPath();x.moveTo(150,hz-6);x.quadraticCurveTo(158,hz-30,152,hz-52);x.stroke();
+ for(let i=0;i<5;i++){const a=i*1.2+Math.sin(t*.03+i)*.06;x.beginPath();x.ellipse(152+Math.cos(a)*14,hz-52+Math.sin(a)*7,16,4,a,0,7);x.fill()}
+ x.strokeStyle='#fff2';x.lineWidth=2;for(let i=0;i<9;i++){x.beginPath();for(let p=0;p<=W;p+=20)x.lineTo(p,hz+30+i*26+Math.sin(p*.03+t*.03+i)*4);x.stroke()}
+ const bx=110+Math.sin(t*.012)*18,by=hz+95+Math.sin(t*.05)*3;x.save();x.translate(bx,by);x.rotate(Math.sin(t*.05)*.04);
+ x.strokeStyle='#e8c88a';x.lineWidth=2;x.beginPath();x.moveTo(8,-22);x.lineTo(46,-52);x.stroke();x.strokeStyle='#fff8';x.lineWidth=1;x.beginPath();x.moveTo(46,-52);x.lineTo(46,18+Math.sin(t*.08)*2);x.stroke();el(46,20+Math.sin(t*.08)*2,3,3,'#ef4444');
+ x.fillStyle='#e0603a';x.fillRect(-6,-26,12,16);el(0,-32,7,7,'#ffd7b0');x.fillStyle='#f5c542';x.fillRect(-11,-37,22,3);x.fillRect(-6,-43,12,7);
+ x.fillStyle='#6b3b1d';x.beginPath();x.moveTo(-44,-10);x.lineTo(44,-10);x.lineTo(32,10);x.lineTo(-32,10);x.fill();x.fillStyle='#e8c88a';x.fillRect(-44,-12,88,3);x.restore();
+ const jt=(t%260)/260;if(jt<.3){const q=jt/.3,fx=610+q*130,fy=hz+130-Math.sin(q*Math.PI)*80;x.save();x.translate(fx,fy);x.rotate(-Math.cos(q*Math.PI)*.9);el(0,0,15,6,'#ffb347');x.fillStyle='#ffb347';x.beginPath();x.moveTo(-12,0);x.lineTo(-23,-7);x.lineTo(-23,7);x.fill();el(7,-1,1.5,1.5,'#222');x.restore()}
+ else if(jt<.4){const q=(jt-.3)/.1;x.strokeStyle=`rgba(255,255,255,${.5-q*.5})`;x.lineWidth=2;x.beginPath();x.ellipse(740,hz+130,10+q*30,3+q*8,0,0,7);x.stroke()}}
+const sg=(cx,y,w,t)=>{x.fillStyle='#4a2f17';x.fillRect(cx-w/2,y,w,20);x.strokeStyle='#e8c88a';x.lineWidth=1.5;x.strokeRect(cx-w/2+2,y+2,w-4,16);x.fillStyle='#fff';x.font='bold 13px system-ui';x.textAlign='center';x.fillText(t,cx,y+15)};
+function house(b){const{x:cx,y:by,w,h,k}=b,l=cx-w/2,t=by-h;el(cx,by+4,w/2+12,9,'#0004');
+ x.fillStyle=b.wl;x.fillRect(l,t,w,h);x.fillStyle='#0002';for(let i=11;i<w;i+=11)x.fillRect(l+i,t,1.5,h);x.fillStyle='#0003';x.fillRect(l,by-6,w,6);
+ x.fillStyle=b.rf;x.beginPath();x.moveTo(l-12,t+2);x.lineTo(l+6,t-34);x.lineTo(l+w-6,t-34);x.lineTo(l+w+12,t+2);x.fill();
+ x.strokeStyle='#0003';x.lineWidth=1.5;for(let i=1;i<4;i++){const y=t-34+i*9;x.beginPath();x.moveTo(l-12+i*5,y);x.lineTo(l+w+12-i*5,y);x.stroke()}
+ x.fillStyle='#0004';x.fillRect(l-12,t,w+24,4);
+ x.fillStyle='#3b2412';x.fillRect(cx-10,by-26,20,26);x.beginPath();x.arc(cx,by-26,10,Math.PI,0);x.fill();x.fillStyle='#e8c88a';x.fillRect(cx+5,by-14,2,2);
+ const win=(a,y)=>{x.fillStyle='#3a2a1a';x.fillRect(a-1,y-1,20,18);x.fillStyle='#ffe9a8';x.fillRect(a+1,y+1,16,14);x.fillStyle='#3a2a1a';x.fillRect(a+8,y+1,2,14)};
+ if(k=='fish'){sg(cx,t+4,w-20,b.l);const n=8,u=(w+8)/n;for(let i=0;i<n;i++){x.fillStyle=i%2?'#fff':'#d9423a';x.fillRect(l-4+i*u,t+28,u,9);x.beginPath();x.arc(l-4+(i+.5)*u,t+37,u/2,0,3.15);x.fill()}
+  x.fillStyle='#8a6035';x.strokeStyle='#4a3018';x.lineWidth=1;x.fillRect(l-20,by-16,16,16);x.strokeRect(l-20,by-16,16,16);x.fillRect(l-16,by-30,14,14);x.strokeRect(l-16,by-30,14,14);
+  x.fillStyle='#6b4a2a';x.fillRect(l+w+5,by-20,13,20);x.fillStyle='#bbb';x.fillRect(l+w+5,by-14,13,2);x.fillRect(l+w+5,by-6,13,2);
+  for(let i=0;i<3;i++){const px=cx+22+i*11;x.strokeStyle='#ddd8';x.beginPath();x.moveTo(px,t+44);x.lineTo(px,t+50);x.stroke();el(px,t+57,3.5,7,['#8ecae6','#ffb347','#8ecae6'][i])}}
+ if(k=='up'){sg(cx,t+4,w-20,b.l);win(l+w-30,t+34);x.lineWidth=5;x.strokeStyle='#e0392b';x.beginPath();x.arc(l+22,t+44,8,0,7);x.stroke();x.strokeStyle='#fff';x.setLineDash([6,6]);x.stroke();x.setLineDash([]);
+  x.strokeStyle='#7a5230';x.lineWidth=2;x.beginPath();x.moveTo(l+w+8,by);x.lineTo(l+w+22,by-50);x.moveTo(l+w+15,by);x.lineTo(l+w+28,by-46);x.stroke();
+  x.strokeStyle='#222';x.lineWidth=1;x.beginPath();x.moveTo(l-6,t+4);x.lineTo(l-6,t+18);x.stroke();x.shadowColor='#fde047';x.shadowBlur=12;el(l-6,t+23,4.5,5,'#fde047');x.shadowBlur=0}
+ if(k=='cas'){x.fillStyle='#1a0b2e';x.fillRect(l+10,t+4,w-20,26);x.shadowColor='#f472b6';x.shadowBlur=14;x.fillStyle='#ffd6f0';x.font='bold 17px system-ui';x.textAlign='center';x.fillText(b.l,cx,t+23);x.shadowBlur=0;
+  [l+24,l+w-24].forEach(a=>{x.strokeStyle='#d4a24a';x.lineWidth=3;x.fillStyle='#7dd3fc';x.beginPath();x.arc(a,t+54,9,0,7);x.fill();x.stroke()});
+  [cx-30,cx+30].forEach((a,i)=>{x.fillStyle='#5c3a1a';x.fillRect(a-1.5,by-30,3,30);x.shadowColor='#fb923c';x.shadowBlur=14;el(a,by-35-Math.sin(T*.3+i)*1.5,4,7,'#fb923c');x.shadowBlur=0});
+  for(let i=0;i<9;i++){x.fillStyle=(i+Math.floor(T/15))%2?'#fde047':'#f472b6';x.beginPath();x.arc(l-6+i*(w+12)/8,t-30+(i%2)*3,3,0,7);x.fill()}}}
+function palm(a,b){el(a,b+3,16,6,'#0003');x.strokeStyle='#7a5230';x.lineWidth=6;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+8,b-35,a+3,b-62);x.stroke();
+ for(let i=0;i<6;i++){const an=i*1.05+Math.sin(T*.02+i)*.08;x.fillStyle=i%2?'#2e8b3a':'#38a04a';x.beginPath();x.ellipse(a+3+Math.cos(an)*17,b-62+Math.sin(an)*9,19,6,an,0,7);x.fill()}}
+function ply(){const b=Math.sin(P.t*.35)*(P.mv?2.2:.6);el(P.x,P.y+2,11,5,'#0004');x.fillStyle='#2b3a67';x.fillRect(P.x-6,P.y-9,5,9);x.fillRect(P.x+1,P.y-9,5,9);
+ x.fillStyle='#e0603a';x.fillRect(P.x-8,P.y-24+b,16,17);x.fillStyle='#ffd7b0';x.beginPath();x.arc(P.x,P.y-30+b,8,0,7);x.fill();
+ x.fillStyle='#f5c542';x.fillRect(P.x-12,P.y-36+b,24,4);x.fillRect(P.x-7,P.y-44+b,14,9)}
+function scene(){if(TITLE){menuScene();return}let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b3d6b');g.addColorStop(1,'#13849e');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.strokeStyle='#fff2';x.lineWidth=2;for(let i=0;i<14;i++){x.beginPath();for(let p=0;p<=W;p+=20)x.lineTo(p,20+i*38+Math.sin(p*.03+T*.03+i)*4);x.stroke()}
+ el(400,266,355,208,'#7fd1d8');el(400,258,348,200,'#f4e3b0');el(400,250,318,176,'#4a9a3e');el(400,244,262,134,'#58ad48');
+ x.fillStyle='#e9d8a6';x.fillRect(386,250,28,200);
+ x.fillStyle='#8b5a2b';x.fillRect(372,420,56,86);x.strokeStyle='#5c3a1a';x.lineWidth=1;for(let y=424;y<506;y+=10){x.beginPath();x.moveTo(372,y);x.lineTo(428,y);x.stroke()}
+ x.fillStyle='#5c3a1a';x.fillRect(368,420,6,86);x.fillRect(426,420,6,86);
+ const sp=[...BL.map(b=>({y:b.y,f:()=>house(b)})),...PL.map(p=>({y:p[1],f:()=>palm(p[0],p[1])})),{y:P.y,f:ply}].sort((a,b)=>a.y-b.y);sp.forEach(s=>s.f());
+ if(F.s){const bx=P.x+16,by=504+Math.sin(T*.1)*(F.s>1?3:1.2);x.strokeStyle='#fff9';x.lineWidth=1.2;x.beginPath();x.moveTo(P.x+10,P.y-34);x.quadraticCurveTo(P.x+24,P.y-60,bx,by);x.stroke();
+  x.strokeStyle='#fff6';x.beginPath();x.ellipse(bx,by+2,8+(T%40)/4,3+(T%40)/12,0,0,7);x.stroke();el(bx,by,5,5,'#fff');el(bx,by-2,5,3,'#ef4444');
+  if(F.s==2){x.fillStyle='#fde047';x.font='bold 30px system-ui';x.textAlign='center';x.fillText('❗',P.x,P.y-58)}
+  if(F.s==3){x.fillStyle='#000b';x.fillRect(240,64,320,40);x.fillStyle='#334155';x.fillRect(250,72,300,24);x.fillStyle='#22c55e';x.fillRect(250+F.z,72,F.zw,24);x.fillStyle='#fff';x.fillRect(250+F.mk-2,68,5,32);
+   x.font='12px system-ui';x.fillText('SPACE – húzd be a zöld sávban!',400,120)}}
+ PT.forEach(p=>{x.fillStyle=p.c;x.globalAlpha=p.l/40;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()});x.globalAlpha=1;
+ x.fillStyle=`rgba(10,10,60,${(1-S.e/S.me)*.32})`;x.fillRect(0,0,W,H)}
+function upd(){T++;P.mv=0;const s=2.3+S.sp*.35;let dx=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),dy=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0);
+ if(F.s)dx=dy=0;if(dx&&dy){dx*=.707;dy*=.707}if(dx||dy){P.mv=1;P.t++;if(walk(P.x+dx*s,P.y))P.x+=dx*s;if(walk(P.x,P.y+dy*s))P.y+=dy*s}
+ if(F.s==1&&--F.t<=0){F.s=2;F.t=90;F.ri=roll()}else if(F.s==2&&--F.t<=0){F.s=0;toast('Elúszott a hal… 🐟','#f87171')}
+ else if(F.s==3){F.mk+=F.sp*F.dr;if(F.mk>=300||F.mk<=0)F.dr*=-1}
+ PT.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.2;p.l--});for(let i=PT.length;i--;)if(PT[i].l<=0)PT.splice(i,1);
+ const n=near();let t='';if(!F.s&&n)t=n.k=='pier'?'[E] Horgászás (1 ⚡)':'[E] '+({fish:'Halpiac',up:'Fejlesztések',cas:'Kaszinó'})[n.k];if(F.s==1)t='Várj a kapásra… ([E] megszakít)';if(F.s==2)t='❗ SPACE!';
+ if(t!=tipT){tipT=t;$('tip').style.display=t?'block':'none';$('tip').textContent=t}}
+(function loop(){if(!mo())upd();scene();requestAnimationFrame(loop)})();
+function menu(){show(`<h3>⏸ Szünet</h3><p><button class=g data-a=x>▶ Folytatás</button></p><p><button data-a=help>📖 Útmutató</button></p><p><button data-a=title>🏠 Főmenü</button></p><p><button class=r data-a=reset>🆕 Új játék</button></p>`)}
+function title(){const st=S.d>1||S.w>1||S.inv.length||S.m!=25;TITLE=1;tipT='';$('hud').style.display='none';$('tip').style.display='none';$('last').style.display='none';const e=$('mm');e.style.display='flex';
+ e.innerHTML=`<div class=logo>SLOP<br>ISLAND</div><div class=sub>A HAL-LUCINÁCIÓ • AI-GENERATED™</div><button class="mb pri" data-a=play>${st?`▶ Folytatás<small>${S.w}. hét • ${S.d}. nap • 💰 ${S.m}</small>`:'▶ Új kaland indítása'}</button><button class=mb data-a=help>📖 Útmutató</button>${st?'<button class=mb data-a=reset>🆕 Új játék</button>':''}<div class=foot>WASD / nyilak • E / Space • Esc: szünet</div>`}
+function play(){TITLE=0;$('mm').style.display='none';$('hud').style.display='';hud()}
+function help(){show(`<h3>📖 Útmutató</h3><p>Mozgás: WASD / nyilak • Használat: E / Space</p><p>Horgássz a móló végén (1 ⚡ / dobás). Minél nehezebb a hal, annál nehezebb behúzni – és annál többet ér. Néha különleges napok jönnek (nehezebb / ritkább halak, nyugodt tenger). A hét végére a <b>pénzednek</b> el kell érnie a célt (a HUD-on: 🎯 Cél)!</p><p>Eladás és botfejlesztés: 🐟 Halpiac • Képességek: ⚙️ Fejlesztés • Szerencsejáték: 🎰 Kaszinó</p><p>Ha nem éred el a célt: utolsó esély a kaszinóban az összes pénzeddel.</p><button class=g data-a=${TITLE?'x':'menu'}>← Vissza</button>`)}
+function resetUI(){show(`<h3>↺ Újrakezdés</h3><p>Biztosan törlöd az állást és újrakezded a játékot?</p><button class=r data-a=rs>Igen, újrakezdem</button><button data-a=${TITLE?'x':'menu'}>Mégse</button>`)}
+title();hud();
+</script></body></html>
