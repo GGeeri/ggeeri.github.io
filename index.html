@@ -252,6 +252,8 @@
 
     .portal-icon { font-size: 3.4rem; filter: drop-shadow(0 0 16px var(--neon-pink)); animation: floaty 3s ease-in-out infinite; }
     @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .soon-ribbon { position: absolute; top: 22px; right: -46px; transform: rotate(35deg); width: 190px; text-align: center; padding: 0.3rem 0; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.12em; color: #07080f; background: linear-gradient(90deg, var(--neon-yellow), var(--neon-pink)); box-shadow: 0 0 18px rgba(241, 91, 181, 0.5); z-index: 2; }
+    .soon-btn { display: inline-block; padding: 0.85rem 1.7rem; border-radius: 12px; font-weight: 600; font-size: 1rem; color: var(--muted); background: rgba(255,255,255,0.05); border: 1px dashed var(--card-border); cursor: not-allowed; user-select: none; }
     .slop-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; color: var(--neon-pink); margin-top: -0.4rem; }
     .slop-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin-top: 0.3rem; }
     .slop-chips span { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; padding: 0.25rem 0.6rem; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); color: var(--muted); }
@@ -418,17 +420,16 @@
       </section>
 
       <!-- 2. Game card -->
-      <section class="card portal-card">
+      <section class="card portal-card"><div class="soon-ribbon">COMING SOON</div>
         <div class="card-tag" style="width:100%">
           <span>AI SLOP ARCADE // v0.slop</span>
-          <span style="color: var(--neon-yellow);">100% HALLUCINÁLT</span>
         </div>
         <div class="portal-icon">🏝️🎣🐟</div>
         <h2 class="portal-title">Slop Island</h2>
         <div class="slop-sub">a Hal-lucináció</div>
         <p class="portal-desc">Horgássz egy szigeten, fejlessz, teljesítsd a heti kvótát, aztán told el mindent a kaszinóban. Egy MI írta, egy ember vitte el a hátán. Tartalmazhat hallucinált halakat.</p>
-        <div class="slop-chips"><span>🎣 horgászat</span><span>🎰 blackjack · rulett · plinko</span><span>📉 heti kvóta</span><span>🤖 AI-generated™</span></div>
-        <a href="games.html" class="neon-btn portal-btn">Játék indítása →</a>
+        <div class="slop-chips"><span>🎣 horgászat</span><span>🎰 blackjack · rulett · plinko</span><span>📉 heti kvóta</span><span>🤖 AI-generated™</span><span>🧠 100% hallucinált</span></div>
+        <span class="soon-btn portal-btn">🔒 Hamarosan…</span>
       </section>
 
       <!-- 3. Repos -->
